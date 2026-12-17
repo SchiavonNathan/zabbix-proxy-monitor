@@ -1,151 +1,136 @@
-# Zabbix Proxy Dashboard
+# Zabbix Proxy Monitor
 
-Dashboard para monitoramento de proxies do Zabbix.
+Real-time web dashboard for monitoring Zabbix proxies, featuring an interactive service map, proxy health tracking, performance charts, and customizable layouts.
 
-![Dashboard do Zabbix Proxy](./static/public/1-prx.jpg)
+![Zabbix Proxy Dashboard](./static/public/1-prx.jpg)
 
-Um dashboard moderno e interativo para monitoramento de proxies do Zabbix, oferecendo visualização em tempo real do status dos proxies, dados estatísticos e gerenciamento de layouts personalizados.
+![Zabbix Proxy Statistics](./static/public/2-prx.jpg)
 
-![Estatísticas dos Proxies](./static/public/2-prx.jpg)
+---
 
-## Configuração para Produção
+## Key Features
 
-### Pré-requisitos
-- Python 3.9 ou superior
-- Acesso a um servidor Zabbix
+- **Real-Time Monitoring:** Live health and connectivity status for all registered Zabbix proxies.
+- **Interactive Service Map:** Visual topology with color-coded proxy states and proactive alerting.
+- **Custom Layouts:** Save and reload custom dashboard/map arrangements.
+- **Performance Charts:** Historical proxy performance and data-processing visibility.
+- **Responsive UI:** Adapts cleanly across desktop and operational wallboard screens.
 
-### Instalação
+---
 
-1. Clone o repositório:
+## Quick Start (Docker Compose)
+
+### Prerequisites
+- Docker
+- Docker Compose
+- Access to a Zabbix Server API
+
+### Steps
+
+1. **Clone the repository**
+   ```bash
+   git clone https://github.com/SchiavonNathan/zabbix-proxy-monitor.git
+   cd zabbix-proxy-monitor
+   ```
+
+2. **Configure environment variables**
+   ```bash
+   cp .envexample .env
+   ```
+   Edit `.env` with your Zabbix credentials and Flask secret:
+   ```env
+   ZABBIX_SERVER=https://your-zabbix-server.com
+   ZABBIX_USER=your_user
+   ZABBIX_PASSWORD=your_password
+   FLASK_SECRET_KEY=a_random_secret_key
+   ```
+
+3. **Start the application**
+   ```bash
+   docker compose up -d
+   ```
+
+4. **Open the dashboard**
+   - http://localhost:5001
+
+### Useful Docker Commands
+
+```bash
+# View container logs
+docker compose logs -f
+
+# Stop containers
+docker compose down
+
+# Rebuild and restart after changes
+docker compose up -d --build
 ```
-git clone https://github.com/SchiavonNathan/zabbix-proxy-monitor.git
-cd zabbix-proxy-monitor
-```
 
-2. Crie um ambiente virtual e ative-o:
+---
 
-**Windows**:
-```
-python -m venv venv
-venv\Scripts\activate
-```
+## Production Deployment (Bare Metal / VM)
 
-**Linux/macOS**:
-```
-python3 -m venv venv
-source venv/bin/activate
-```
+### Prerequisites
+- Python 3.9+
+- Access to a Zabbix Server API
 
-3. Instale as dependências:
-```
-pip install -r requirements.txt
-```
+### Installation
 
-4. Configure o arquivo `.env`:
-Copie o arquivo `.envexample` para `.env` e preencha as variáveis:
-```
-cp .envexample .env
-```
-Edite o arquivo `.env` com suas credenciais do Zabbix e outras configurações.
+1. **Create and activate a virtual environment**
 
-### Execução em Produção
+   **Windows:**
+   ```powershell
+   python -m venv venv
+   venv\Scripts\activate
+   ```
 
-#### No Windows:
+   **Linux / macOS:**
+   ```bash
+   python3 -m venv venv
+   source venv/bin/activate
+   ```
 
-1. Execute o script de produção:
-```
+2. **Install dependencies and configure `.env`**
+   ```bash
+   pip install -r requirements.txt
+   cp .envexample .env
+   ```
+
+### Running in Production
+
+**Windows (Waitress):**
+```powershell
 .\start_prod.ps1
-```
-
-Ou manualmente:
-```
+# Or manually:
 $env:FLASK_ENV = "production"
 python -m waitress --port=5001 wsgi:app
 ```
 
-#### No Linux/Unix:
-
-1. Execute o script de produção:
-```
+**Linux / Unix (Gunicorn):**
+```bash
 chmod +x start_prod.sh
 ./start_prod.sh
-```
-
-Ou manualmente:
-```
+# Or manually:
 export FLASK_ENV="production"
 gunicorn --config gunicorn_config.py wsgi:app
 ```
 
-### Configuração como Serviço no Linux
+### Linux `systemd` Service
 
-1. Copie o arquivo de serviço para a pasta do systemd:
-```
-sudo cp zabbix-dashboard.service /etc/systemd/system/
-```
+1. Copy the unit file to `/etc/systemd/system/`:
+   ```bash
+   sudo cp zabbix-dashboard.service /etc/systemd/system/
+   ```
+2. Update the working directory/paths inside the unit file to match your installation.
+3. Reload and enable the service:
+   ```bash
+   sudo systemctl daemon-reload
+   sudo systemctl start zabbix-dashboard
+   sudo systemctl enable zabbix-dashboard
+   ```
 
-2. Ajuste o caminho no arquivo de serviço para corresponder à sua instalação.
+---
 
-3. Inicie e habilite o serviço:
-```
-sudo systemctl daemon-reload
-sudo systemctl start zabbix-dashboard
-sudo systemctl enable zabbix-dashboard
-```
+## License
 
-## Execução com Docker Compose
-
-### Pré-requisitos
-- Docker
-- Docker Compose
-
-### Passos para execução
-
-1. Certifique-se de ter um arquivo `.env` configurado corretamente com suas credenciais do Zabbix:
-```
-cp .envexample .env
-```
-
-2. Edite o arquivo `.env` com suas configurações:
-```
-ZABBIX_SERVER=https://seu-servidor-zabbix.com
-ZABBIX_USER=seu_usuario
-ZABBIX_PASSWORD=sua_senha
-FLASK_SECRET_KEY=uma_chave_secreta_aleatoria
-```
-
-3. Execute o Docker Compose:
-```
-docker-compose up -d
-```
-
-4. Acesse o dashboard em seu navegador:
-```
-http://localhost:5001
-```
-
-### Gerenciamento do Docker
-
-- Verificar logs do contêiner:
-```
-docker-compose logs -f
-```
-
-- Parar os contêineres:
-```
-docker-compose down
-```
-
-- Reiniciar após alterações:
-```
-docker-compose up -d --build
-```
-
-## Funcionalidades Principais
-
-- **Visualização em Tempo Real**: Monitoramento do status de todos os proxies conectados
-- **Mapa de Rede Interativo**: Visualização gráfica dos proxies com status por cores
-- **Layouts Personalizáveis**: Salve e carregue diferentes organizações de layout
-- **Gráficos de Performance**: Visualize o desempenho histórico dos proxies
-- **Responsivo**: Interface adaptável a diferentes tamanhos de tela
-```
+Licensed under the [MIT License](./LICENSE).
